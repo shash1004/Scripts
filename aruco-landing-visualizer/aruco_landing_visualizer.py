@@ -61,12 +61,38 @@ def load_calibration(path: Path):
 
     if camera_matrix.shape != (3, 3):
         raise ValueError("camera_matrix must have shape (3, 3)")
+    if not np.isfinite(camera_matrix).all():
+        raise ValueError("camera_matrix must contain only finite values")
+    if camera_matrix[0, 0] <= 0 or camera_matrix[1, 1] <= 0:
+        raise ValueError("camera_matrix focal lengths must be positive")
+    if dist_coeffs.size == 0 or not np.isfinite(dist_coeffs).all():
+        raise ValueError("dist_coeffs must be non-empty and finite")
     return camera_matrix, dist_coeffs
 
 
 def parse_source(value: str):
-    """Treat an integer string as a camera index; otherwise use it as a path."""
+    """Treat a non-negative integer string as a camera index; otherwise use a path."""
     return int(value) if value.isdigit() else value
+
+
+def marker_center(marker_corners: np.ndarray) -> np.ndarray:
+    """Return the pixel centre of one marker's four corners."""
+    points = np.asarray(marker_corners, dtype=np.float64).reshape(-1, 2)
+    if points.shape != (4, 2):
+        raise ValueError("A marker must contain exactly four 2D corners")
+    if not np.isfinite(points).all():
+        raise ValueError("Marker corners must contain only finite values")
+    return points.mean(axis=0)
+
+
+def translation_range(translation_vector: np.ndarray) -> float:
+    """Return Euclidean camera-to-marker range for a 3D translation vector."""
+    vector = np.asarray(translation_vector, dtype=np.float64).reshape(-1)
+    if vector.size != 3:
+        raise ValueError("Translation vector must contain exactly three values")
+    if not np.isfinite(vector).all():
+        raise ValueError("Translation vector must contain only finite values")
+    return float(np.linalg.norm(vector))
 
 
 def run(args) -> int:
@@ -101,8 +127,7 @@ def run(args) -> int:
                 flat_ids = ids.flatten().tolist()
 
                 for marker_id, marker_corners in zip(flat_ids, corners):
-                    points = marker_corners.reshape(4, 2)
-                    center = points.mean(axis=0).astype(int)
+                    center = marker_center(marker_corners).astype(int)
                     cv2.putText(
                         frame,
                         f"ID {marker_id}",
@@ -128,7 +153,7 @@ def run(args) -> int:
                             tvec,
                             marker_size * 0.5,
                         )
-                        distance_mm = float(np.linalg.norm(tvec.reshape(3)))
+                        distance_mm = translation_range(tvec)
                         print(
                             f"marker={marker_id:3d} "
                             f"tvec_mm={tvec.reshape(3).round(1).tolist()} "
