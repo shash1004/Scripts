@@ -60,6 +60,16 @@ Press **q** or **Esc** to close the preview.
 
 ## Camera calibration and pose estimation
 
+Capture at least 8 chessboard images from different positions, tilts, and distances.
+Keep the camera resolution and focus fixed during capture. The board dimensions are
+the number of **inner corners**, not the number of squares.
+
+Run the calibration utility (default board: 9 × 6 inner corners):
+
+```bash
+python calibrate_camera.py --images "calibration_images/*.jpg" --square-size-mm 25
+```
+
 Pose estimation is only enabled when a calibration file is provided. The file must be
 an OpenCV `.npz` archive containing:
 
@@ -84,8 +94,12 @@ estimates.
 ```text
 aruco-landing-visualizer/
 ├── aruco_landing_visualizer.py
+├── calibrate_camera.py
 ├── requirements.txt
-└── README.md
+├── LICENSE
+├── CONTRIBUTING.md
+└── tests/
+    └── test_helpers.py
 ```
 
 ## How it works
@@ -95,6 +109,23 @@ aruco-landing-visualizer/
 3. Draw marker boundaries and annotate each detected ID.
 4. If calibration is supplied, estimate each marker's pose and draw its coordinate axes.
 5. Display the annotated frame until the user exits or the video ends.
+
+## Tests
+
+Run the hardware-independent unit tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions runs the test suite on Python 3.10 and 3.12 for relevant pushes
+and pull requests.
+
+## License
+
+The files in this subproject are distributed under the MIT License. See
+[`LICENSE`](LICENSE). This subproject's license does not automatically relicense
+the older scripts in the parent repository.
 
 ## Limitations and next steps
 
