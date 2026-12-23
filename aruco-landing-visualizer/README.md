@@ -34,7 +34,11 @@ source .venv/bin/activate
 # Windows PowerShell: .venv\\Scripts\\Activate.ps1
 
 python -m pip install -r requirements.txt
+python -m pip install -e .
 ```
+
+Editable installation also provides the `aruco-landing-visualizer` and
+`aruco-calibrate` command-line entry points.
 
 ## Run
 
