@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software in research or a project, please cite it."
+title: "ArUco Precision-Landing Visualizer"
+authors:
+  - family-names: Kiran
+    given-names: Shashwath
+version: 0.1.0
+date-released: 2026-12-23
+license: MIT
+repository-code: "https://github.com/shash1004/Scripts/tree/main/aruco-landing-visualizer"

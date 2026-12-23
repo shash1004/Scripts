@@ -1,0 +1,14 @@
+# Python environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local camera calibration and captured media
+camera_calibration.npz
+calibration_images/
+*.mp4
+*.avi
+*.mov
